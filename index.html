@@ -1,75 +1,317 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Testing Lab</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM-Mirror: Static Asset Archiver & DOM Parsing Engine</title>
+  <style>
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      padding: 30px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+    }
 
-<style>
-body{
-background:#111;
-color:white;
-font-family:sans-serif;
-text-align:center;
-}
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
 
-button{
-margin:10px;
-padding:10px 20px;
-cursor:pointer;
-border:none;
-background:red;
-color:white;
-font-weight:bold;
-}
+    .fancy-text {
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #58a6ff;
+      transition: color 0.3s ease;
+    }
 
-iframe{
-width:100%;
-height:400px;
-border:2px solid red;
-margin-top:20px;
-}
-</style>
+    h2.fancy-text { 
+      font-size: 24px; 
+      margin-bottom: 5px; 
+      color: #58a6ff;
+    }
+
+    .subtitle {
+      color: #8b949e;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    input, button, select {
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      box-sizing: border-box;
+      background: #21262d;
+      color: #c9d1d9;
+      font-size: 14px;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    button {
+      background: #238636;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background: #2ea043;
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      margin-top: 15px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #58a6ff;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      overflow-y: auto;
+      resize: none;
+    }
+
+    progress {
+      width: 100%;
+      height: 8px;
+      margin-top: 15px;
+      border-radius: 4px;
+      background: #21262d;
+    }
+    progress::-webkit-progress-bar { background: #21262d; border-radius: 4px; }
+    progress::-webkit-progress-value {
+      background: #58a6ff;
+      border-radius: 4px;
+    }
+
+    fieldset {
+      border: 1px solid #30363d;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+      text-align: left;
+    }
+    legend { 
+      padding: 0 10px; 
+      color: #8b949e;
+      font-size: 13px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 20px;
+    }
+    .switch input { display:none; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #30363d;
+      transition: .3s;
+      border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #8b949e;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #1f6feb;
+    }
+    input:checked + .slider:before { 
+      transform: translateX(24px); 
+      background-color: white;
+    }
+
+    .preview-title {
+      text-align: left;
+      font-size: 14px;
+      color: #8b949e;
+      margin-top: 20px;
+      margin-bottom: 5px;
+    }
+  </style>
 </head>
-
 <body>
 
-<h1>🔥 Website Test Lab</h1>
+  <div class="container">
+    <h2 class="fancy-text">🌐 DOM-Mirror: Static Resource Archiver</h2>
+    <div class="subtitle">Asynchronous Client-Side Web Scraper & DOM Ingestion System | Analyst: Aryan Kacher</div>
 
-<p>Target: https://studyuk.site/goal/</p>
+    <input type="text" id="url" placeholder="Enter target website URL (e.g., https://example.com)">
+    <input type="text" id="zipName" placeholder="Custom Package Export Name (Optional)">
 
-<button onclick="testIframe()">1️⃣ Test Iframe</button>
-<button onclick="testObject()">2️⃣ Test Object</button>
-<button onclick="sameTab()">3️⃣ Same Tab</button>
-<button onclick="newTab()">4️⃣ New Tab</button>
+    <fieldset>
+      <legend>Resource Extraction Configuration Flags</legend>
+      <label>
+        <span style="font-weight: bold; color: #c9d1d9;">Select All Content Layers</span>
+        <label class="switch">
+          <input type="checkbox" id="allChk" checked>
+          <span class="slider"></span>
+        </label>
+      </label>
+      <hr style="border:0.5px solid #30363d; margin: 10px 0;">
 
-<iframe id="frame"></iframe>
+      <label><span>HyperText Markup Layout (HTML)</span>
+        <label class="switch"><input type="checkbox" class="resChk" id="htmlChk" checked><span class="slider"></span></label>
+      </label>
+      <label><span>Cascading Style Sheets (CSS Assets)</span>
+        <label class="switch"><input type="checkbox" class="resChk" id="cssChk" checked><span class="slider"></span></label>
+      </label>
+      <label><span>Asynchronous Script Files (JS Bundles)</span>
+        <label class="switch"><input type="checkbox" class="resChk" id="jsChk" checked><span class="slider"></span></label>
+      </label>
+      <label><span>Media Assets & Static Images</span>
+        <label class="switch"><input type="checkbox" class="resChk" id="imgChk" checked><span class="slider"></span></label>
+      </label>
+      <label><span>Embedded Vector Typography (Fonts)</span>
+        <label class="switch"><input type="checkbox" class="resChk" id="fontChk" checked><span class="slider"></span></label>
+      </label>
+    </fieldset>
 
-<script>
+    <button onclick="downloadSite()">⬇️ EXECUTE CLIENT-SIDE DOM COMPILATION & EXPORT</button>
 
-let url = "https://studyuk.site/goal/";
+    <progress id="progress" value="0" max="100"></progress>
+    <textarea id="log" readonly placeholder="System telemetry daemon initialization logs..."></textarea>
 
-/* 1️⃣ IFRAME TEST */
-function testIframe(){
-document.getElementById("frame").src = url;
-}
+    <div class="preview-title">📝 Real-Time Isolation Ingestion Preview (DOM Canvas)</div>
+    <iframe id="preview" style="width:100%; height:250px; background: white; border:1px solid #30363d; border-radius:6px;"></iframe>
+  </div>
 
-/* 2️⃣ OBJECT TEST */
-function testObject(){
-document.getElementById("frame").outerHTML =
-`<object data="${url}" width="100%" height="400"></object>`;
-}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    const allChk = document.getElementById("allChk");
+    const resChks = document.querySelectorAll(".resChk");
 
-/* 3️⃣ SAME TAB */
-function sameTab(){
-window.location.replace(url);
-}
+    allChk.addEventListener("change", () => {
+      resChks.forEach(cb => cb.checked = allChk.checked);
+    });
 
-/* 4️⃣ NEW TAB */
-function newTab(){
-window.open(url, "_blank");
-}
+    resChks.forEach(cb => {
+      cb.addEventListener("change", () => {
+        if ([...resChks].every(c => c.checked)) {
+          allChk.checked = true;
+        } else if ([...resChks].every(c => !c.checked)) {
+          allChk.checked = false;
+        }
+      });
+    });
 
-</script>
+    async function logMessage(text, delay=15){
+      const log = document.getElementById("log");
+      for(let i=0;i<text.length;i++){
+        log.value += text[i];
+        log.scrollTop = log.scrollHeight;
+        await new Promise(res=>setTimeout(res,delay));
+      }
+      log.value += "\n";
+    }
 
+    async function downloadSite(){
+      const url = document.getElementById("url").value.trim();
+      const preview = document.getElementById("preview");
+      const zipCustom = document.getElementById("zipName").value.trim();
+      const progressBar = document.getElementById("progress");
+      const log = document.getElementById("log");
+
+      log.value=""; progressBar.value=0;
+      if(!url){ logMessage("[!] Error: Target URL vector string cannot be null."); return; }
+
+      document.querySelectorAll("input[type='checkbox']").forEach(cb=>cb.disabled=true);
+
+      const htmlChk = document.getElementById("htmlChk").checked;
+      const cssChk = document.getElementById("cssChk").checked;
+      const jsChk = document.getElementById("jsChk").checked;
+      const imgChk = document.getElementById("imgChk").checked;
+      const fontChk = document.getElementById("fontChk").checked;
+
+      let domain = url.replace(/https?:\/\//,'').split('/')[0];
+      let zipName = zipCustom?`dom-mirror-export-${zipCustom}.zip`:`dom-mirror-export-${domain}.zip`;
+
+      try{
+        await logMessage("[*] Initializing Layer-7 DOM Ingestion Task...");
+        await logMessage(`[*] Requesting active handshakes against endpoint: ${url}`);
+        const res = await fetch(url);
+        const htmlText = await res.text();
+        preview.srcdoc = htmlText;
+
+        const zip = new JSZip();
+        if(htmlChk) zip.file("index.html", htmlText);
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText,"text/html");
+
+        let resources=[];
+        if(cssChk) resources.push(...[...doc.querySelectorAll("link[rel='stylesheet']")].map(l=>l.href));
+        if(jsChk) resources.push(...[...doc.querySelectorAll("script[src]")].map(s=>s.src));
+        if(imgChk) resources.push(...[...doc.querySelectorAll("img")].map(i=>i.src));
+        if(fontChk) resources.push(...[...doc.querySelectorAll("link[rel='stylesheet']")].map(l=>l.href).filter(h=>h.match(/\.(woff2?|ttf|otf)$/)));
+
+        await logMessage(`[+] Isolated ${resources.length} discrete dependency nodes embedded inside the structural DOM markup.`);
+
+        for(let i=0; i<resources.length; i++){
+          const r = resources[i];
+          try{
+            if(!r.startsWith("http")) continue;
+            await logMessage(`[*] Stream-fetching external dependency node [${i+1}/${resources.length}]: ${r.split('/').pop()}`);
+            const rRes=await fetch(r);
+            const blob=await rRes.blob();
+            const filename=r.split("/").pop()||"file";
+            zip.file(filename,blob);
+          }catch(e){
+            await logMessage(`[-] Exception skipped: Failed to map object -> ${r.substring(0,30)}...`);
+          }
+          progressBar.value=((i+1)/resources.length)*100;
+        }
+
+        await logMessage("[*] Compiling memory buffers into local binary objects...");
+        const content=await zip.generateAsync({type:"blob"});
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(content);
+        a.download=zipName;
+        a.click();
+        await logMessage(`[+] Audit Complete: Package exported safely as '${zipName}'.`);
+
+      }catch(e) {
+        await logMessage("[!] Critical Execution Fault: " + e.message);
+        await logMessage("[!] Note: External resource ingestion may require CORS-enabled proxy setups.");
+      } finally {
+        document.querySelectorAll("input[type='checkbox']").forEach(cb=>cb.disabled=false);
+      }
+    }
+  </script>
 </body>
 </html>
